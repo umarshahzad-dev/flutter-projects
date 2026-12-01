@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import 'package:flutter/services.dart';
+
 class ScanTab extends StatefulWidget {
   const ScanTab({super.key});
 
@@ -48,7 +50,36 @@ class _ScanTabState extends State<ScanTab> {
     return Column(
       children: [
         Expanded(
-          child: MobileScanner(controller: _controller, onDetect: _onDetect),
+          child: Stack(
+            children: [
+              MobileScanner(controller: _controller, onDetect: _onDetect),
+              Positioned(
+                top: 16,
+                right: 16,
+                child: Column(
+                  children: [
+                    FloatingActionButton(
+                      heroTag: 'flash',
+                      backgroundColor: Colors.black54,
+                      onPressed: () {
+                        _controller.toggleTorch();
+                      },
+                      child: const Icon(Icons.flash_on, color: Colors.white),
+                    ),
+                    const SizedBox(height: 10),
+                    FloatingActionButton(
+                      heroTag: 'flip',
+                      backgroundColor: Colors.black54,
+                      onPressed: () {
+                        _controller.switchCamera();
+                      },
+                      child: const Icon(Icons.flip_camera_android, color: Colors.white),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
 
         Container(
@@ -73,9 +104,25 @@ class _ScanTabState extends State<ScanTab> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 10),
-                ElevatedButton(
-                  onPressed: _resetScanner,
-                  child: const Text('Scan Again'),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        Clipboard.setData(ClipboardData(text: _scannedData!));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Copied to Clipboard!')),
+                        );
+                      },
+                      icon: const Icon(Icons.copy),
+                      label: const Text('Copy'),
+                    ),
+                    const SizedBox(width: 10),
+                    ElevatedButton(
+                      onPressed: _resetScanner,
+                      child: const Text('Scan Again'),
+                    ),
+                  ],
                 ),
               ],
             ],
