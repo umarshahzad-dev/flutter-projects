@@ -3,6 +3,8 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import 'package:flutter/services.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 class ScanTab extends StatefulWidget {
   const ScanTab({super.key});
 
@@ -33,6 +35,8 @@ class _ScanTabState extends State<ScanTab> {
           _isScanning = false;
         });
         _controller.stop();
+
+        _saveToHistory(code);
       }
     }
   }
@@ -43,6 +47,16 @@ class _ScanTabState extends State<ScanTab> {
       _isScanning = true;
     });
     _controller.start();
+  }
+
+  Future<void> _saveToHistory(String code) async {
+    final prefs = await SharedPreferences.getInstance();
+    final List<String> history = prefs.getStringList('scan_history') ?? [];
+
+    if (!history.contains(code)) {
+      history.insert(0, code);
+      await prefs.setStringList('scan_history', history);
+    }
   }
 
   @override
@@ -73,7 +87,10 @@ class _ScanTabState extends State<ScanTab> {
                       onPressed: () {
                         _controller.switchCamera();
                       },
-                      child: const Icon(Icons.flip_camera_android, color: Colors.white),
+                      child: const Icon(
+                        Icons.flip_camera_android,
+                        color: Colors.white,
+                      ),
                     ),
                   ],
                 ),

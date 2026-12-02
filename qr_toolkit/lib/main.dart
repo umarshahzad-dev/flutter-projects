@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'screens/generate_tab.dart';
 import 'screens/scan_tab.dart';
+import 'screens/history_tab.dart';
 
 void main() {
   runApp(const MainApp());
@@ -19,7 +20,7 @@ class MainApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: DefaultTabController(
-        length: 2,
+        length: 3,
         child: Scaffold(
           appBar: AppBar(
             title: const Text('QR Toolkit'),
@@ -27,10 +28,11 @@ class MainApp extends StatelessWidget {
               tabs: [
                 Tab(text: 'Generate', icon: Icon(Icons.qr_code)),
                 Tab(text: 'Scan', icon: Icon(Icons.camera_alt)),
+                Tab(text: 'History', icon: Icon(Icons.history),),
               ],
             ),
           ),
-          body: const TabBarView(children: [GenerateTab(), ScanTab()]),
+          body: const TabBarView(children: [GenerateTab(), ScanTab(), HistoryTab()]),
         ),
       ),
     );
