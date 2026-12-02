@@ -4,6 +4,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:flutter/services.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ScanTab extends StatefulWidget {
   const ScanTab({super.key});
@@ -56,6 +57,22 @@ class _ScanTabState extends State<ScanTab> {
     if (!history.contains(code)) {
       history.insert(0, code);
       await prefs.setStringList('scan_history', history);
+    }
+  }
+
+  Future<void> _openLink() async {
+    if (_scannedData == null) return;
+
+    final Uri? url = Uri.tryParse(_scannedData!);
+
+    if (url != null && await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open this link.')),
+        );
+      }
     }
   }
 
@@ -121,6 +138,19 @@ class _ScanTabState extends State<ScanTab> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 10),
+                if (_scannedData!.startsWith('http'))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: ElevatedButton.icon(
+                      onPressed: _openLink,
+                      icon: const Icon(Icons.open_in_browser),
+                      label: const Text('Open Link'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blueAccent,
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                  ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
