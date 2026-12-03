@@ -8,8 +8,9 @@ class QrDecorationBuilder {
       background: config.canvasBackgroundColor,
       quietZone: PrettyQrQuietZone.modules(config.quietZonePadding),
 
+            // The package marks this as experimental, but it is the correct way to style it.
+      // ignore: experimental_member_use
       shape: PrettyQrShape.custom(
-        // The custom method accepts any PrettyQrShape
         _getPixelShape(config.pixelShape, config.pixelColor),
         finderPattern: _getCornerShape(
           config.cornerStyle,

@@ -12,13 +12,14 @@ class ControlsPanel extends StatelessWidget {
     required this.onConfigurationChanged,
   });
 
-  // Helper function to open the color picker wheel
+    // Helper function to open the color picker wheel
   Future<void> _openColorPicker(
     BuildContext context,
     Color initialColor,
     ValueChanged<Color> onColorSelected,
   ) async {
-    final Color? pickedColor = await showColorPickerDialog(
+    // Removed the '?' since it's non-nullable
+    final Color pickedColor = await showColorPickerDialog(
       context,
       initialColor,
       title: Text(
@@ -29,10 +30,9 @@ class ControlsPanel extends StatelessWidget {
       height: 40,
       borderRadius: 16,
     );
-    // If the user picked a color (and didn't click cancel), update it
-    if (pickedColor != null) {
-      onColorSelected(pickedColor);
-    }
+
+    // Just call it directly, no if check needed
+    onColorSelected(pickedColor);
   }
 
   @override
@@ -202,6 +202,58 @@ class ControlsPanel extends StatelessWidget {
                 // If the text is empty, pass null so the logo disappears
                 centerLogoUrl: newUrl.isEmpty ? null : newUrl,
               ),
+            );
+          },
+        ),
+                const SizedBox(height: 24),
+
+        // ==========================================
+        // 5. LAYOUT SECTION
+        // ==========================================
+        const Text(
+          'LAYOUT',
+          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
+        ),
+        const SizedBox(height: 8),
+
+        // Size Slider
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text('Image Size'),
+            Text('${currentConfiguration.imageSizeInPixels.toInt()} px'),
+          ],
+        ),
+        Slider(
+          value: currentConfiguration.imageSizeInPixels.toDouble(),
+          min: 200,
+          max: 800,
+          divisions: 12,
+          onChanged: (newValue) {
+            onConfigurationChanged(
+              currentConfiguration.copyWith(
+                imageSizeInPixels: newValue.toInt(),
+              ),
+            );
+          },
+        ),
+
+        // Quiet Zone Slider
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text('Quiet Zone (Padding)'),
+            Text('${currentConfiguration.quietZonePadding.toInt()} modules'),
+          ],
+        ),
+        Slider(
+          value: currentConfiguration.quietZonePadding,
+          min: 0,
+          max: 10,
+          divisions: 10,
+          onChanged: (newValue) {
+            onConfigurationChanged(
+              currentConfiguration.copyWith(quietZonePadding: newValue),
             );
           },
         ),
