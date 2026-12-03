@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:qr_toolkit/models/qr_configuration.dart';
+import 'package:qr_toolkit/models/qr_presets.dart';
 
 class ControlsPanel extends StatelessWidget {
   final QrConfiguration currentConfiguration;
@@ -60,6 +61,39 @@ class ControlsPanel extends StatelessWidget {
               currentConfiguration.copyWith(qrContentText: newText),
             );
           },
+        ),
+
+                const SizedBox(height: 24),
+
+        // ==========================================
+        // 2. PRESETS SECTION (New!)
+        // ==========================================
+        const Text(
+          'PRESETS',
+          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
+        ),
+        const SizedBox(height: 8),
+
+        // Wrap is a great widget! It puts things side-by-side,
+        // but if it runs out of space, it automatically wraps to the next line.
+        Wrap(
+          spacing: 8.0, // Horizontal space between chips
+          runSpacing: 8.0, // Vertical space between lines
+          children: availablePresets.map((preset) {
+            return ActionChip(
+              label: Text(preset.presetName),
+              onPressed: () {
+                // When clicked, we take the preset's colors/shapes,
+                // but we KEEP the user's current text and size!
+                final newConfig = preset.configuration.copyWith(
+                  qrContentText: currentConfiguration.qrContentText,
+                  imageSizeInPixels: currentConfiguration.imageSizeInPixels,
+                  centerLogoUrl: currentConfiguration.centerLogoUrl,
+                );
+                onConfigurationChanged(newConfig);
+              },
+            );
+          }).toList(),
         ),
 
         const SizedBox(height: 24),
