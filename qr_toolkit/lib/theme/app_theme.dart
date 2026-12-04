@@ -1,59 +1,112 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  // Custom brand colors
-  static const Color brandIndigo = Color(0xFF6366F1);
+  // The exact colors from your Stitch design
+  static const Color brandPrimary = Color(0xFF3525CD);
+  static const Color lightBackground = Color(0xFFFCF8FF);
+  static const Color lightSurface = Color(0xFFFFFFFF);
+
+  static const Color darkBackground = Color(0xFF13121B);
+  static const Color darkSurface = Color(0xFF1B1B24);
 
   static ThemeData lightTheme() {
-    final ColorScheme lightScheme = ColorScheme.fromSeed(
-      seedColor: brandIndigo,
-      brightness: Brightness.light,
-    );
+    final ColorScheme colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: brandPrimary,
+          brightness: Brightness.light,
+        ).copyWith(
+          surface: lightSurface,
+          onSurface: const Color(0xFF1B1B24),
+          outlineVariant: const Color(0xFFC7C4D8),
+        );
 
     return ThemeData(
       useMaterial3: true,
-      colorScheme: lightScheme,
-      scaffoldBackgroundColor: const Color(0xFFF8F9FA), // Very light grey
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: lightBackground,
+
+      // Apply the Stitch fonts globally
+      textTheme: TextTheme(
+        displayMedium: GoogleFonts.wixMadeforDisplay(
+          fontWeight: FontWeight.w700,
+        ),
+        headlineLarge: GoogleFonts.wixMadeforDisplay(
+          fontWeight: FontWeight.w600,
+        ),
+        titleLarge: GoogleFonts.wixMadeforDisplay(fontWeight: FontWeight.w600),
+        titleMedium: GoogleFonts.instrumentSans(fontWeight: FontWeight.w600),
+        bodyLarge: GoogleFonts.instrumentSans(fontWeight: FontWeight.w400),
+        bodyMedium: GoogleFonts.instrumentSans(fontWeight: FontWeight.w400),
+        labelLarge: GoogleFonts.instrumentSans(fontWeight: FontWeight.w600),
+      ),
+
       appBarTheme: const AppBarTheme(
-        backgroundColor: Colors.white,
+        backgroundColor: lightSurface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        centerTitle: true,
+        centerTitle: false, // Stitch left-aligns the logo
       ),
+
       cardTheme: CardThemeData(
-        color: Colors.white,
+        color: lightSurface,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFFE5E7EB)),
+          borderRadius: BorderRadius.circular(
+            24,
+          ), // Stitch uses large rounded corners (lg)
+          side: const BorderSide(color: Color(0xFFC7C4D8)), // outline-variant
         ),
+        margin: EdgeInsets.zero,
       ),
     );
   }
 
   static ThemeData darkTheme() {
-    final ColorScheme darkScheme = ColorScheme.fromSeed(
-      seedColor: brandIndigo,
-      brightness: Brightness.dark,
-    );
+    final ColorScheme colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: brandPrimary,
+          brightness: Brightness.dark,
+        ).copyWith(
+          surface: darkSurface,
+          onSurface: const Color(0xFFE4E1EE),
+          outlineVariant: const Color(0xFF464555),
+        );
 
     return ThemeData(
       useMaterial3: true,
-      colorScheme: darkScheme,
-      scaffoldBackgroundColor: const Color(0xFF09090B), // Near black
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: darkBackground,
+
+      textTheme: TextTheme(
+        displayMedium: GoogleFonts.wixMadeforDisplay(
+          fontWeight: FontWeight.w700,
+        ),
+        headlineLarge: GoogleFonts.wixMadeforDisplay(
+          fontWeight: FontWeight.w600,
+        ),
+        titleLarge: GoogleFonts.wixMadeforDisplay(fontWeight: FontWeight.w600),
+        titleMedium: GoogleFonts.instrumentSans(fontWeight: FontWeight.w600),
+        bodyLarge: GoogleFonts.instrumentSans(fontWeight: FontWeight.w400),
+        bodyMedium: GoogleFonts.instrumentSans(fontWeight: FontWeight.w400),
+        labelLarge: GoogleFonts.instrumentSans(fontWeight: FontWeight.w600),
+      ),
+
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF18181B),
+        backgroundColor: darkSurface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        centerTitle: true,
+        centerTitle: false,
       ),
+
       cardTheme: CardThemeData(
-        color: const Color(0xFF18181B),
+        color: darkSurface,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFF27272A)),
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(color: Color(0xFF464555)),
         ),
+        margin: EdgeInsets.zero,
       ),
     );
   }

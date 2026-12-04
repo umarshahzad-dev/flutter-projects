@@ -106,313 +106,262 @@ class _ControlsPanelState extends State<ControlsPanel> {
   @override
   Widget build(BuildContext context) {
     final Color primaryColor = Theme.of(context).colorScheme.primary;
-    final Color labelColor = Theme.of(context).colorScheme.onSurfaceVariant;
     final QrConfiguration config = widget.currentConfiguration;
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    // We use a Column here, not a ListView. The parent (CreatePage) handles the scrolling.
+    return Column(
       children: [
         // ==========================================
-        // 1. CONTENT TYPE SELECTOR
+        // CARD 1: CONTENT
         // ==========================================
-        Text(
-          'CONTENT TYPE',
-          style: TextStyle(fontWeight: FontWeight.bold, color: primaryColor),
-        ),
-        const SizedBox(height: 8),
-        SegmentedButton<QrContentType>(
-          segments: const [
-            ButtonSegment(
-              value: QrContentType.text,
-              label: Text('Text/URL'),
-              icon: Icon(Icons.link),
-            ),
-            ButtonSegment(
-              value: QrContentType.wifi,
-              label: Text('Wi-Fi'),
-              icon: Icon(Icons.wifi),
-            ),
-            ButtonSegment(
-              value: QrContentType.contact,
-              label: Text('Contact'),
-              icon: Icon(Icons.person),
-            ),
-          ],
-          selected: {config.contentType},
-          onSelectionChanged: (newSelection) {
-            widget.onConfigurationChanged(
-              config.copyWith(contentType: newSelection.first),
-            );
-          },
-        ),
-
-        const SizedBox(height: 16),
-
-        // ==========================================
-        // 2. DYNAMIC INPUT FIELDS (Based on Type)
-        // ==========================================
-        if (config.contentType == QrContentType.text) ...[
-          TextFormField(
-            controller: _textController,
-            decoration: const InputDecoration(
-              labelText: 'URL or Text',
-              border: OutlineInputBorder(),
-            ),
-            onChanged: (val) => widget.onConfigurationChanged(
-              config.copyWith(qrContentText: val),
-            ),
-          ),
-        ] else if (config.contentType == QrContentType.wifi) ...[
-          TextFormField(
-            controller: _wifiNameController,
-            decoration: const InputDecoration(
-              labelText: 'Network Name (SSID)',
-              border: OutlineInputBorder(),
-            ),
-            onChanged: (val) => widget.onConfigurationChanged(
-              config.copyWith(wifiNetworkName: val),
-            ),
-          ),
-          const SizedBox(height: 8),
-          TextFormField(
-            controller: _wifiPasswordController,
-            decoration: const InputDecoration(
-              labelText: 'Password',
-              border: OutlineInputBorder(),
-            ),
-            onChanged: (val) => widget.onConfigurationChanged(
-              config.copyWith(wifiPassword: val),
-            ),
-          ),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<String>(
-            initialValue: config.wifiSecurityType,
-            decoration: const InputDecoration(
-              labelText: 'Security Type',
-              border: OutlineInputBorder(),
-            ),
-            items: const [
-              DropdownMenuItem(value: 'WPA', child: Text('WPA/WPA2')),
-              DropdownMenuItem(value: 'WEP', child: Text('WEP')),
-              DropdownMenuItem(value: 'nopass', child: Text('None (Open)')),
-            ],
-            onChanged: (val) {
-              if (val != null){
-                widget.onConfigurationChanged(
-                  config.copyWith(wifiSecurityType: val),
-                );
-              }
-                
-            },
-          ),
-        ] else if (config.contentType == QrContentType.contact) ...[
-          TextFormField(
-            controller: _contactNameController,
-            decoration: const InputDecoration(
-              labelText: 'Full Name',
-              border: OutlineInputBorder(),
-            ),
-            onChanged: (val) => widget.onConfigurationChanged(
-              config.copyWith(contactFullName: val),
-            ),
-          ),
-          const SizedBox(height: 8),
-          TextFormField(
-            controller: _contactPhoneController,
-            decoration: const InputDecoration(
-              labelText: 'Phone Number',
-              border: OutlineInputBorder(),
-            ),
-            onChanged: (val) => widget.onConfigurationChanged(
-              config.copyWith(contactPhoneNumber: val),
-            ),
-          ),
-          const SizedBox(height: 8),
-          TextFormField(
-            controller: _contactEmailController,
-            decoration: const InputDecoration(
-              labelText: 'Email Address',
-              border: OutlineInputBorder(),
-            ),
-            onChanged: (val) => widget.onConfigurationChanged(
-              config.copyWith(contactEmailAddress: val),
-            ),
-          ),
-        ],
-
-        const SizedBox(height: 24),
-
-        // ==========================================
-        // 3. PRESETS SECTION
-        // ==========================================
-        Text(
-          'PRESETS',
-          style: TextStyle(fontWeight: FontWeight.bold, color: primaryColor),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8.0,
-          runSpacing: 8.0,
-          children: availablePresets.map((preset) {
-            return ActionChip(
-              label: Text(preset.presetName),
-              onPressed: () {
-                // Keep the current content type and data, just change styles
-                final newConfig = preset.configuration.copyWith(
-                  contentType: config.contentType,
-                  qrContentText: config.qrContentText,
-                  wifiNetworkName: config.wifiNetworkName,
-                  wifiPassword: config.wifiPassword,
-                  wifiSecurityType: config.wifiSecurityType,
-                  contactFullName: config.contactFullName,
-                  contactPhoneNumber: config.contactPhoneNumber,
-                  contactEmailAddress: config.contactEmailAddress,
-                  imageSizeInPixels: config.imageSizeInPixels,
-                  centerLogoUrl: config.centerLogoUrl,
-                );
-                widget.onConfigurationChanged(newConfig);
-              },
-            );
-          }).toList(),
-        ),
-
-        const SizedBox(height: 24),
-
-        // ==========================================
-        // 4. STYLING (Colors, Shapes, Logo, Layout)
-        // ==========================================
-        Text(
-          'STYLING',
-          style: TextStyle(fontWeight: FontWeight.bold, color: primaryColor),
-        ),
-        const SizedBox(height: 8),
-
-        _ColorSelectorTile(
-          label: 'Background',
-          currentColor: config.canvasBackgroundColor,
-          onTap: () => _openColorPicker(
-            context,
-            config.canvasBackgroundColor,
-            (color) => widget.onConfigurationChanged(
-              config.copyWith(canvasBackgroundColor: color),
-            ),
-          ),
-        ),
-        _ColorSelectorTile(
-          label: 'Pixel Dots',
-          currentColor: config.pixelColor,
-          onTap: () => _openColorPicker(
-            context,
-            config.pixelColor,
-            (color) => widget.onConfigurationChanged(
-              config.copyWith(pixelColor: color),
-            ),
-          ),
-        ),
-        _ColorSelectorTile(
-          label: 'Outer Corners',
-          currentColor: config.outerCornerColor,
-          onTap: () => _openColorPicker(
-            context,
-            config.outerCornerColor,
-            (color) => widget.onConfigurationChanged(
-              config.copyWith(outerCornerColor: color),
-            ),
-          ),
-        ),
-        _ColorSelectorTile(
-          label: 'Inner Corners',
-          currentColor: config.innerCornerColor,
-          onTap: () => _openColorPicker(
-            context,
-            config.innerCornerColor,
-            (color) => widget.onConfigurationChanged(
-              config.copyWith(innerCornerColor: color),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Content Type',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 16),
+                SegmentedButton<QrContentType>(
+                  segments: const [
+                    ButtonSegment(
+                      value: QrContentType.text,
+                      label: Text('Text/URL'),
+                    ),
+                    ButtonSegment(
+                      value: QrContentType.wifi,
+                      label: Text('Wi-Fi'),
+                    ),
+                    ButtonSegment(
+                      value: QrContentType.contact,
+                      label: Text('Contact'),
+                    ),
+                  ],
+                  selected: {config.contentType},
+                  onSelectionChanged: (newSelection) {
+                    widget.onConfigurationChanged(
+                      config.copyWith(contentType: newSelection.first),
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                // Show Text Fields based on type...
+                if (config.contentType == QrContentType.text)
+                  TextFormField(
+                    controller: _textController,
+                    decoration: const InputDecoration(
+                      labelText: 'Destination URL or Text',
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (val) => widget.onConfigurationChanged(
+                      config.copyWith(qrContentText: val),
+                    ),
+                  )
+                else if (config.contentType == QrContentType.wifi) ...[
+                  TextFormField(
+                    controller: _wifiNameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Network Name (SSID)',
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (val) => widget.onConfigurationChanged(
+                      config.copyWith(wifiNetworkName: val),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _wifiPasswordController,
+                    decoration: const InputDecoration(
+                      labelText: 'Password',
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (val) => widget.onConfigurationChanged(
+                      config.copyWith(wifiPassword: val),
+                    ),
+                  ),
+                ] else if (config.contentType == QrContentType.contact) ...[
+                  TextFormField(
+                    controller: _contactNameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Full Name',
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (val) => widget.onConfigurationChanged(
+                      config.copyWith(contactFullName: val),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _contactEmailController,
+                    decoration: const InputDecoration(
+                      labelText: 'Email',
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (val) => widget.onConfigurationChanged(
+                      config.copyWith(contactEmailAddress: val),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ),
 
         const SizedBox(height: 16),
 
-        Text('Pixel Style', style: TextStyle(fontSize: 12, color: labelColor)),
-        const SizedBox(height: 4),
-        SegmentedButton<PixelShape>(
-          segments: const [
-            ButtonSegment(value: PixelShape.circularDots, label: Text('Dots')),
-            ButtonSegment(
-              value: PixelShape.sharpSquares,
-              label: Text('Square'),
+        // ==========================================
+        // CARD 2: PRESETS
+        // ==========================================
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Presets', style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8.0,
+                  runSpacing: 8.0,
+                  children: availablePresets.map((preset) {
+                    return ActionChip(
+                      label: Text(preset.presetName),
+                      onPressed: () {
+                        widget.onConfigurationChanged(
+                          preset.configuration.copyWith(
+                            contentType: config.contentType,
+                            qrContentText: config.qrContentText,
+                            centerLogoUrl: config.centerLogoUrl,
+                          ),
+                        );
+                      },
+                    );
+                  }).toList(),
+                ),
+              ],
             ),
-            ButtonSegment(value: PixelShape.smoothBlobs, label: Text('Smooth')),
-          ],
-          selected: {config.pixelShape},
-          onSelectionChanged: (newSelection) {
-            widget.onConfigurationChanged(
-              config.copyWith(pixelShape: newSelection.first),
-            );
-          },
-        ),
-
-        const SizedBox(height: 16),
-
-        Text('Corner Style', style: TextStyle(fontSize: 12, color: labelColor)),
-        const SizedBox(height: 4),
-        SegmentedButton<CornerStyle>(
-          segments: const [
-            ButtonSegment(value: CornerStyle.roundDot, label: Text('Dot')),
-            ButtonSegment(
-              value: CornerStyle.sharpSquare,
-              label: Text('Square'),
-            ),
-            ButtonSegment(
-              value: CornerStyle.extraRounded,
-              label: Text('Rounded'),
-            ),
-          ],
-          selected: {config.cornerStyle},
-          onSelectionChanged: (newSelection) {
-            widget.onConfigurationChanged(
-              config.copyWith(cornerStyle: newSelection.first),
-            );
-          },
-        ),
-
-        const SizedBox(height: 16),
-
-        TextFormField(
-          controller: _logoUrlController,
-          decoration: const InputDecoration(
-            labelText: 'Center Logo URL (optional)',
-            border: OutlineInputBorder(),
           ),
-          onChanged: (newUrl) {
-            widget.onConfigurationChanged(
-              config.copyWith(centerLogoUrl: newUrl.isEmpty ? null : newUrl),
-            );
-          },
         ),
 
         const SizedBox(height: 16),
 
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text('Image Size'),
-            Text('${config.imageSizeInPixels.toInt()} px'),
-          ],
-        ),
-        Slider(
-          value: config.imageSizeInPixels.toDouble(),
-          min: 200,
-          max: 800,
-          divisions: 12,
-          onChanged: (newValue) {
-            widget.onConfigurationChanged(
-              config.copyWith(imageSizeInPixels: newValue.toInt()),
-            );
-          },
+        // ==========================================
+        // CARD 3: COLORS
+        // ==========================================
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Colors', style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 16),
+                _ColorSelectorTile(
+                  label: 'Background',
+                  currentColor: config.canvasBackgroundColor,
+                  onTap: () => _openColorPicker(
+                    context,
+                    config.canvasBackgroundColor,
+                    (c) => widget.onConfigurationChanged(
+                      config.copyWith(canvasBackgroundColor: c),
+                    ),
+                  ),
+                ),
+                _ColorSelectorTile(
+                  label: 'Pixel Dots',
+                  currentColor: config.pixelColor,
+                  onTap: () => _openColorPicker(
+                    context,
+                    config.pixelColor,
+                    (c) => widget.onConfigurationChanged(
+                      config.copyWith(pixelColor: c),
+                    ),
+                  ),
+                ),
+                _ColorSelectorTile(
+                  label: 'Outer Corners',
+                  currentColor: config.outerCornerColor,
+                  onTap: () => _openColorPicker(
+                    context,
+                    config.outerCornerColor,
+                    (c) => widget.onConfigurationChanged(
+                      config.copyWith(outerCornerColor: c),
+                    ),
+                  ),
+                ),
+                _ColorSelectorTile(
+                  label: 'Inner Corners',
+                  currentColor: config.innerCornerColor,
+                  onTap: () => _openColorPicker(
+                    context,
+                    config.innerCornerColor,
+                    (c) => widget.onConfigurationChanged(
+                      config.copyWith(innerCornerColor: c),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
 
+        const SizedBox(height: 16),
+
+        // ==========================================
+        // CARD 4: SHAPES & LAYOUT
+        // ==========================================
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Shape Style',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 16),
+                SegmentedButton<PixelShape>(
+                  segments: const [
+                    ButtonSegment(
+                      value: PixelShape.circularDots,
+                      label: Text('Dots'),
+                    ),
+                    ButtonSegment(
+                      value: PixelShape.sharpSquares,
+                      label: Text('Square'),
+                    ),
+                    ButtonSegment(
+                      value: PixelShape.smoothBlobs,
+                      label: Text('Smooth'),
+                    ),
+                  ],
+                  selected: {config.pixelShape},
+                  onSelectionChanged: (s) => widget.onConfigurationChanged(
+                    config.copyWith(pixelShape: s.first),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  'Image Size',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Slider(
+                  value: config.imageSizeInPixels.toDouble(),
+                  min: 200,
+                  max: 1024,
+                  divisions: 16,
+                  onChanged: (v) => widget.onConfigurationChanged(
+                    config.copyWith(imageSizeInPixels: v.toInt()),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
         const SizedBox(height: 40),
       ],
     );
@@ -433,35 +382,35 @@ class _ColorSelectorTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
+      padding: const EdgeInsets.only(bottom: 12.0),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             border: Border.all(
               color: Theme.of(context).colorScheme.outlineVariant,
             ),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             children: [
               Container(
-                width: 30,
-                height: 30,
+                width: 24,
+                height: 24,
                 decoration: BoxDecoration(
                   color: currentColor,
+                  shape: BoxShape.circle,
                   border: Border.all(color: Colors.grey.shade400),
-                  borderRadius: BorderRadius.circular(6),
                 ),
               ),
               const SizedBox(width: 12),
-              Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
+              Text(label, style: Theme.of(context).textTheme.bodyMedium),
               const Spacer(),
               Icon(
                 Icons.colorize,
-                size: 20,
+                size: 18,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ],
