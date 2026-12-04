@@ -3,6 +3,7 @@ import 'package:qr_toolkit/models/qr_configuration.dart';
 import 'package:qr_toolkit/features/create/widgets/qr_preview.dart';
 import 'package:qr_toolkit/features/create/widgets/controls_panel.dart';
 import 'package:qr_toolkit/services/export_service.dart';
+import 'package:qr_toolkit/services/config_service.dart';
 
 class CreatePage extends StatefulWidget {
   const CreatePage({super.key});
@@ -13,6 +14,29 @@ class CreatePage extends StatefulWidget {
 
 class _CreatePageState extends State<CreatePage> {
   QrConfiguration _currentConfiguration = const QrConfiguration();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedConfiguration();
+  }
+
+  Future<void> _loadSavedConfiguration() async {
+    final savedConfig = await ConfigService.loadConfiguration();
+    if (savedConfig != null && mounted) {
+      setState(() {
+        _currentConfiguration = savedConfig;
+      });
+    }
+  }
+
+  void _updateConfiguration(QrConfiguration newConfiguration) {
+    setState(() {
+      _currentConfiguration = newConfiguration;
+    });
+    // Save to storage in the background
+    ConfigService.saveConfiguration(newConfiguration);
+  }
 
     @override
   Widget build(BuildContext context) {
@@ -56,11 +80,7 @@ class _CreatePageState extends State<CreatePage> {
           margin: const EdgeInsets.all(16),
           child: ControlsPanel(
             currentConfiguration: _currentConfiguration,
-            onConfigurationChanged: (newConfiguration) {
-              setState(() {
-                _currentConfiguration = newConfiguration;
-              });
-            },
+            onConfigurationChanged: _updateConfiguration,
           ),
         );
 

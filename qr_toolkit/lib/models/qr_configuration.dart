@@ -123,4 +123,64 @@ class QrConfiguration {
       logoSizeScale: logoSizeScale ?? this.logoSizeScale,
     );
   }
+
+    // Convert our configuration into a Map to save it
+  Map<String, dynamic> toJson() {
+    return {
+      'contentType': contentType.name,
+      'qrContentText': qrContentText,
+      'wifiNetworkName': wifiNetworkName,
+      'wifiPassword': wifiPassword,
+      'wifiSecurityType': wifiSecurityType,
+      'contactFullName': contactFullName,
+      'contactPhoneNumber': contactPhoneNumber,
+      'contactEmailAddress': contactEmailAddress,
+      'imageSizeInPixels': imageSizeInPixels,
+      // Colors are converted to simple integers!
+      'canvasBackgroundColor': canvasBackgroundColor.toARGB32(),
+      'pixelColor': pixelColor.toARGB32(),
+      'outerCornerColor': outerCornerColor.toARGB32(),
+      'innerCornerColor': innerCornerColor.toARGB32(),
+      'pixelShape': pixelShape.name,
+      'cornerStyle': cornerStyle.name,
+      'quietZonePadding': quietZonePadding,
+      'centerLogoUrl': centerLogoUrl,
+      'logoSizeScale': logoSizeScale,
+    };
+  }
+
+  // Rebuild our configuration from a saved Map
+  factory QrConfiguration.fromJson(Map<String, dynamic> json) {
+    return QrConfiguration(
+      // We use firstWhere to find the enum by its name, or fallback to default
+      contentType: QrContentType.values.firstWhere(
+        (e) => e.name == json['contentType'],
+        orElse: () => QrContentType.text,
+      ),
+      qrContentText: json['qrContentText'] ?? 'https://flutter.dev',
+      wifiNetworkName: json['wifiNetworkName'] ?? 'MyWiFi',
+      wifiPassword: json['wifiPassword'] ?? '',
+      wifiSecurityType: json['wifiSecurityType'] ?? 'WPA',
+      contactFullName: json['contactFullName'] ?? 'John Doe',
+      contactPhoneNumber: json['contactPhoneNumber'] ?? '+1234567890',
+      contactEmailAddress: json['contactEmailAddress'] ?? 'john@example.com',
+      imageSizeInPixels: json['imageSizeInPixels'] ?? 320,
+      // Rebuild the Color from the integer
+      canvasBackgroundColor: Color(json['canvasBackgroundColor'] ?? 0xFFFFFFFF),
+      pixelColor: Color(json['pixelColor'] ?? 0xFF000000),
+      outerCornerColor: Color(json['outerCornerColor'] ?? 0xFF000000),
+      innerCornerColor: Color(json['innerCornerColor'] ?? 0xFF000000),
+      pixelShape: PixelShape.values.firstWhere(
+        (e) => e.name == json['pixelShape'],
+        orElse: () => PixelShape.circularDots,
+      ),
+      cornerStyle: CornerStyle.values.firstWhere(
+        (e) => e.name == json['cornerStyle'],
+        orElse: () => CornerStyle.extraRounded,
+      ),
+      quietZonePadding: (json['quietZonePadding'] as num?)?.toDouble() ?? 4.0,
+      centerLogoUrl: json['centerLogoUrl'],
+      logoSizeScale: (json['logoSizeScale'] as num?)?.toDouble() ?? 0.2,
+    );
+  }
 }
