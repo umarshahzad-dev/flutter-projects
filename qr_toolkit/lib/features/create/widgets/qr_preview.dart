@@ -32,9 +32,10 @@ class QrPreview extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24), // Empty space around the QR code
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-                boxShadow: [
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        boxShadow: [
           BoxShadow(
             // Changed withOpacity to withValues(alpha: ...)
             color: Colors.black.withValues(alpha: 0.05),

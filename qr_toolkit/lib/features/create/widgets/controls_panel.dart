@@ -13,13 +13,11 @@ class ControlsPanel extends StatelessWidget {
     required this.onConfigurationChanged,
   });
 
-    // Helper function to open the color picker wheel
   Future<void> _openColorPicker(
     BuildContext context,
     Color initialColor,
     ValueChanged<Color> onColorSelected,
   ) async {
-    // Removed the '?' since it's non-nullable
     final Color pickedColor = await showColorPickerDialog(
       context,
       initialColor,
@@ -31,22 +29,24 @@ class ControlsPanel extends StatelessWidget {
       height: 40,
       borderRadius: 16,
     );
-
-    // Just call it directly, no if check needed
     onColorSelected(pickedColor);
   }
 
   @override
   Widget build(BuildContext context) {
+    // Get theme colors for dynamic styling
+    final Color primaryColor = Theme.of(context).colorScheme.primary;
+    final Color labelColor = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         // ==========================================
         // 1. CONTENT SECTION
         // ==========================================
-        const Text(
+        Text(
           'CONTENT',
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
+          style: TextStyle(fontWeight: FontWeight.bold, color: primaryColor),
         ),
         const SizedBox(height: 8),
         TextFormField(
@@ -63,28 +63,23 @@ class ControlsPanel extends StatelessWidget {
           },
         ),
 
-                const SizedBox(height: 24),
+        const SizedBox(height: 24),
 
         // ==========================================
-        // 2. PRESETS SECTION (New!)
+        // 2. PRESETS SECTION
         // ==========================================
-        const Text(
+        Text(
           'PRESETS',
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
+          style: TextStyle(fontWeight: FontWeight.bold, color: primaryColor),
         ),
         const SizedBox(height: 8),
-
-        // Wrap is a great widget! It puts things side-by-side,
-        // but if it runs out of space, it automatically wraps to the next line.
         Wrap(
-          spacing: 8.0, // Horizontal space between chips
-          runSpacing: 8.0, // Vertical space between lines
+          spacing: 8.0,
+          runSpacing: 8.0,
           children: availablePresets.map((preset) {
             return ActionChip(
               label: Text(preset.presetName),
               onPressed: () {
-                // When clicked, we take the preset's colors/shapes,
-                // but we KEEP the user's current text and size!
                 final newConfig = preset.configuration.copyWith(
                   qrContentText: currentConfiguration.qrContentText,
                   imageSizeInPixels: currentConfiguration.imageSizeInPixels,
@@ -99,15 +94,14 @@ class ControlsPanel extends StatelessWidget {
         const SizedBox(height: 24),
 
         // ==========================================
-        // 2. COLORS SECTION
+        // 3. COLORS SECTION
         // ==========================================
-        const Text(
+        Text(
           'COLORS',
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
+          style: TextStyle(fontWeight: FontWeight.bold, color: primaryColor),
         ),
         const SizedBox(height: 8),
 
-        // Background Color
         _ColorSelectorTile(
           label: 'Background',
           currentColor: currentConfiguration.canvasBackgroundColor,
@@ -119,8 +113,6 @@ class ControlsPanel extends StatelessWidget {
             ),
           ),
         ),
-
-        // Pixel Color
         _ColorSelectorTile(
           label: 'Pixel Dots',
           currentColor: currentConfiguration.pixelColor,
@@ -132,8 +124,6 @@ class ControlsPanel extends StatelessWidget {
             ),
           ),
         ),
-
-        // Outer Corner Color
         _ColorSelectorTile(
           label: 'Outer Corners',
           currentColor: currentConfiguration.outerCornerColor,
@@ -145,8 +135,6 @@ class ControlsPanel extends StatelessWidget {
             ),
           ),
         ),
-
-        // Inner Corner Color
         _ColorSelectorTile(
           label: 'Inner Corners',
           currentColor: currentConfiguration.innerCornerColor,
@@ -162,15 +150,15 @@ class ControlsPanel extends StatelessWidget {
         const SizedBox(height: 24),
 
         // ==========================================
-        // 3. SHAPES SECTION
+        // 4. SHAPES SECTION
         // ==========================================
-        const Text(
+        Text(
           'SHAPES',
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
+          style: TextStyle(fontWeight: FontWeight.bold, color: primaryColor),
         ),
         const SizedBox(height: 8),
 
-        const Text('Pixel Style', style: TextStyle(fontSize: 12)),
+        Text('Pixel Style', style: TextStyle(fontSize: 12, color: labelColor)),
         const SizedBox(height: 4),
         SegmentedButton<PixelShape>(
           segments: const [
@@ -191,7 +179,7 @@ class ControlsPanel extends StatelessWidget {
 
         const SizedBox(height: 12),
 
-        const Text('Corner Style', style: TextStyle(fontSize: 12)),
+        Text('Corner Style', style: TextStyle(fontSize: 12, color: labelColor)),
         const SizedBox(height: 4),
         SegmentedButton<CornerStyle>(
           segments: const [
@@ -216,11 +204,11 @@ class ControlsPanel extends StatelessWidget {
         const SizedBox(height: 24),
 
         // ==========================================
-        // 4. LOGO SECTION
+        // 5. CENTER LOGO SECTION
         // ==========================================
-        const Text(
+        Text(
           'CENTER LOGO',
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
+          style: TextStyle(fontWeight: FontWeight.bold, color: primaryColor),
         ),
         const SizedBox(height: 8),
         TextFormField(
@@ -233,24 +221,23 @@ class ControlsPanel extends StatelessWidget {
           onChanged: (newUrl) {
             onConfigurationChanged(
               currentConfiguration.copyWith(
-                // If the text is empty, pass null so the logo disappears
                 centerLogoUrl: newUrl.isEmpty ? null : newUrl,
               ),
             );
           },
         ),
-                const SizedBox(height: 24),
+
+        const SizedBox(height: 24),
 
         // ==========================================
-        // 5. LAYOUT SECTION
+        // 6. LAYOUT SECTION
         // ==========================================
-        const Text(
+        Text(
           'LAYOUT',
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
+          style: TextStyle(fontWeight: FontWeight.bold, color: primaryColor),
         ),
         const SizedBox(height: 8),
 
-        // Size Slider
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -272,7 +259,6 @@ class ControlsPanel extends StatelessWidget {
           },
         ),
 
-        // Quiet Zone Slider
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -291,6 +277,9 @@ class ControlsPanel extends StatelessWidget {
             );
           },
         ),
+
+        // Adding a little padding at the bottom so the list doesn't touch the edge
+        const SizedBox(height: 40),
       ],
     );
   }
@@ -318,12 +307,13 @@ class _ColorSelectorTile extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade300),
+            border: Border.all(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
             children: [
-              // The color swatch box
               Container(
                 width: 30,
                 height: 30,
@@ -336,7 +326,11 @@ class _ColorSelectorTile extends StatelessWidget {
               const SizedBox(width: 12),
               Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
               const Spacer(),
-              const Icon(Icons.colorize, size: 20, color: Colors.grey),
+              Icon(
+                Icons.colorize,
+                size: 20,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ],
           ),
         ),

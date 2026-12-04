@@ -14,48 +14,46 @@ class CreatePage extends StatefulWidget {
 class _CreatePageState extends State<CreatePage> {
   QrConfiguration _currentConfiguration = const QrConfiguration();
 
-  @override
+    @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final bool isDesktop = constraints.maxWidth > 800;
 
-                // 1. The left side (The QR Preview)
-        final Widget previewPanel = Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center, // Center vertically
-            children: [
-              Expanded(
-                child: Center(
-                  child: QrPreview(configuration: _currentConfiguration),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // The Export Button
-              SizedBox(
-                width: 250,
-                height: 50,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    ExportService.downloadQrCodeAsPng(_currentConfiguration);
-                  },
-                  icon: const Icon(Icons.download),
-                  label: const Text('Export PNG'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.primary,
-                    foregroundColor: Colors.white,
+        // 1. The left side (The QR Preview inside a Card)
+        final Widget previewPanel = Card(
+          margin: const EdgeInsets.all(16),
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Center(
+                    child: QrPreview(configuration: _currentConfiguration),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: 250,
+                  height: 50,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      ExportService.downloadQrCodeAsPng(_currentConfiguration);
+                    },
+                    icon: const Icon(Icons.download),
+                    label: const Text('Export PNG'),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
 
-        // REPLACE the placeholder with the real ControlsPanel
-        final Widget controlsPanel = Container(
-          color: Colors.grey.shade100,
+        // 2. The right side (The Controls inside a Card)
+        // Notice we removed the hardcoded grey color!
+        final Widget controlsPanel = Card(
+          margin: const EdgeInsets.all(16),
           child: ControlsPanel(
             currentConfiguration: _currentConfiguration,
             onConfigurationChanged: (newConfiguration) {
@@ -70,18 +68,17 @@ class _CreatePageState extends State<CreatePage> {
           return Row(
             children: [
               Expanded(child: previewPanel),
-              SizedBox(
-                width: 450,
-                child: controlsPanel,
-              ), // Widened to fit the UI
+              SizedBox(width: 450, child: controlsPanel),
             ],
           );
         } else {
-          return Column(
-            children: [
-              Expanded(flex: 4, child: previewPanel),
-              Expanded(flex: 5, child: controlsPanel),
-            ],
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                SizedBox(height: 400, child: previewPanel),
+                controlsPanel,
+              ],
+            ),
           );
         }
       },
