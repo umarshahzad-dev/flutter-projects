@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:qr_toolkit/models/app_state.dart';
 
 class HistoryTab extends StatefulWidget {
-  const new({super.key});
+  const HistoryTab({super.key});
 
   @override
   State<HistoryTab> createState() => _HistoryTabState();
@@ -10,7 +12,9 @@ class HistoryTab extends StatefulWidget {
 
 class _HistoryTabState extends State<HistoryTab> {
   List<String> _history = [];
+  List<String> _filteredHistory = [];
   bool _isLoading = true;
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
@@ -18,20 +22,45 @@ class _HistoryTabState extends State<HistoryTab> {
     _loadHistory();
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   Future<void> _loadHistory() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
       _history = prefs.getStringList('scan_history') ?? [];
+      _filteredHistory = _history;
       _isLoading = false;
     });
   }
 
-  Future<void> _clearHistory() async {
+  Future<void> _deleteItem(int index) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('scan_history');
+    final String itemToDelete = _filteredHistory[index];
+
     setState(() {
-      _history = [];
+      _history.remove(itemToDelete);
+      _filteredHistory.removeAt(index);
     });
+    await prefs.setStringList('scan_history', _history);
+  }
+
+  void _filterSearch(String query) {
+    setState(() {
+      _filteredHistory = _history
+          .where((item) => item.toLowerCase().contains(query.toLowerCase()))
+          .toList();
+    });
+  }
+
+  void _useInGenerator(String text) {
+    // Send the text to the Create page
+    sendToCreateNotifier.value = text;
+    // Switch to the first tab (Create tab)
+    DefaultTabController.of(context).animateTo(0);
   }
 
   @override
@@ -40,41 +69,70 @@ class _HistoryTabState extends State<HistoryTab> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (_history.isEmpty) {
-      return const Center(child: Text('No scan history yet.'));
-    }
-
     return Column(
       children: [
-        Expanded(
-          child: ListView.builder(
-            itemCount: _history.length,
-            itemBuilder: (context, index) {
-              return Card(
-                margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                child: ListTile(
-                  leading: const Icon(Icons.qr_code),
-                  title: Text(
-                    _history[index],
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
+        // 1. Search Bar
         Padding(
           padding: const EdgeInsets.all(16.0),
-          child: ElevatedButton.icon(
-            onPressed: _clearHistory,
-            icon: const Icon(Icons.delete),
-            label: const Text('Clear History'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red.shade100,
-              foregroundColor: Colors.red,
+          child: TextField(
+            controller: _searchController,
+            onChanged: _filterSearch,
+            decoration: InputDecoration(
+              hintText: 'Search history...',
+              prefixIcon: const Icon(Icons.search),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
           ),
+        ),
+
+        // 2. The List
+        Expanded(
+          child: _filteredHistory.isEmpty
+              ? const Center(child: Text('No history found.'))
+              : ListView.builder(
+                  itemCount: _filteredHistory.length,
+                  itemBuilder: (context, index) {
+                    final String item = _filteredHistory[index];
+                    return Dismissible(
+                      key: Key(item + index.toString()),
+                      background: Container(
+                        color: Colors.red,
+                        alignment: Alignment.centerRight,
+                        padding: const EdgeInsets.only(right: 20),
+                        child: const Icon(Icons.delete, color: Colors.white),
+                      ),
+                      onDismissed: (direction) => _deleteItem(index),
+                      child: Card(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: ListTile(
+                          leading: const Icon(Icons.qr_code),
+                          title: Text(
+                            item,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: const Text(
+                            'Tap to copy • Long press to generate',
+                          ),
+                          onTap: () {
+                            Clipboard.setData(ClipboardData(text: item));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Copied to clipboard!'),
+                              ),
+                            );
+                          },
+                          onLongPress: () => _useInGenerator(item),
+                        ),
+                      ),
+                    );
+                  },
+                ),
         ),
       ],
     );

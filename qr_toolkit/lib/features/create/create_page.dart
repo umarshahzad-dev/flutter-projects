@@ -4,6 +4,7 @@ import 'package:qr_toolkit/features/create/widgets/qr_preview.dart';
 import 'package:qr_toolkit/features/create/widgets/controls_panel.dart';
 import 'package:qr_toolkit/services/config_service.dart';
 import 'package:qr_toolkit/services/export_service.dart';
+import 'package:qr_toolkit/models/app_state.dart';
 
 class CreatePage extends StatefulWidget {
   const CreatePage({super.key});
@@ -20,6 +21,30 @@ class _CreatePageState extends State<CreatePage> {
   void initState() {
     super.initState();
     _loadSavedConfiguration();
+
+    // Listen for data sent from the History tab
+    sendToCreateNotifier.addListener(_handleIncomingData);
+  }
+
+  @override
+  void dispose() {
+    sendToCreateNotifier.removeListener(_handleIncomingData);
+    super.dispose();
+  }
+
+  // Add this function
+  void _handleIncomingData() {
+    final newData = sendToCreateNotifier.value;
+    if (newData != null) {
+      setState(() {
+        _currentConfiguration = _currentConfiguration.copyWith(
+          contentType: QrContentType.text, // Force it to text mode
+          qrContentText: newData, // Set the scanned text
+        );
+      });
+      ConfigService.saveConfiguration(_currentConfiguration);
+      sendToCreateNotifier.value = null; // Reset the notifier
+    }
   }
 
   Future<void> _loadSavedConfiguration() async {
