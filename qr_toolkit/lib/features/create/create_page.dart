@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qr_toolkit/models/qr_configuration.dart';
 import 'package:qr_toolkit/features/create/widgets/qr_preview.dart';
 import 'package:qr_toolkit/features/create/widgets/controls_panel.dart';
-import 'package:qr_toolkit/services/export_service.dart';
 import 'package:qr_toolkit/services/config_service.dart';
+import 'package:qr_toolkit/services/export_service.dart';
 
 class CreatePage extends StatefulWidget {
   const CreatePage({super.key});
@@ -14,6 +14,7 @@ class CreatePage extends StatefulWidget {
 
 class _CreatePageState extends State<CreatePage> {
   QrConfiguration _currentConfiguration = const QrConfiguration();
+  bool _isLoading = true; // Show a loading spinner while fetching from disk
 
   @override
   void initState() {
@@ -23,9 +24,12 @@ class _CreatePageState extends State<CreatePage> {
 
   Future<void> _loadSavedConfiguration() async {
     final savedConfig = await ConfigService.loadConfiguration();
-    if (savedConfig != null && mounted) {
+    if (mounted) {
       setState(() {
-        _currentConfiguration = savedConfig;
+        if (savedConfig != null) {
+          _currentConfiguration = savedConfig;
+        }
+        _isLoading = false;
       });
     }
   }
@@ -34,17 +38,20 @@ class _CreatePageState extends State<CreatePage> {
     setState(() {
       _currentConfiguration = newConfiguration;
     });
-    // Save to storage in the background
+    // This saves to the device silently in the background!
     ConfigService.saveConfiguration(newConfiguration);
   }
 
-    @override
+  @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final bool isDesktop = constraints.maxWidth > 800;
 
-        // 1. The left side (The QR Preview inside a Card)
         final Widget previewPanel = Card(
           margin: const EdgeInsets.all(16),
           child: Padding(
@@ -74,12 +81,11 @@ class _CreatePageState extends State<CreatePage> {
           ),
         );
 
-        // 2. The right side (The Controls inside a Card)
-        // Notice we removed the hardcoded grey color!
         final Widget controlsPanel = Card(
           margin: const EdgeInsets.all(16),
           child: ControlsPanel(
             currentConfiguration: _currentConfiguration,
+            // CRITICAL: Make sure it calls _updateConfiguration here!
             onConfigurationChanged: _updateConfiguration,
           ),
         );

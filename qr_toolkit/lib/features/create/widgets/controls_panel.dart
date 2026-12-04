@@ -27,10 +27,9 @@ class _ControlsPanelState extends State<ControlsPanel> {
   late TextEditingController _contactEmailController;
   late TextEditingController _logoUrlController;
 
-  @override
+    @override
   void initState() {
     super.initState();
-    // Initialize controllers with current values
     _textController = TextEditingController(
       text: widget.currentConfiguration.qrContentText,
     );
@@ -52,6 +51,25 @@ class _ControlsPanelState extends State<ControlsPanel> {
     _logoUrlController = TextEditingController(
       text: widget.currentConfiguration.centerLogoUrl,
     );
+  }
+
+  // NEW: This updates the text boxes when the saved data loads from the disk
+  @override
+  void didUpdateWidget(covariant ControlsPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // If the configuration changed (e.g., loaded from storage), update the controllers
+    if (widget.currentConfiguration != oldWidget.currentConfiguration) {
+      _textController.text = widget.currentConfiguration.qrContentText;
+      _wifiNameController.text = widget.currentConfiguration.wifiNetworkName;
+      _wifiPasswordController.text = widget.currentConfiguration.wifiPassword;
+      _contactNameController.text = widget.currentConfiguration.contactFullName;
+      _contactPhoneController.text =
+          widget.currentConfiguration.contactPhoneNumber;
+      _contactEmailController.text =
+          widget.currentConfiguration.contactEmailAddress;
+      _logoUrlController.text = widget.currentConfiguration.centerLogoUrl ?? '';
+    }
   }
 
   @override
