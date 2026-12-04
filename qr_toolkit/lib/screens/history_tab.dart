@@ -57,84 +57,116 @@ class _HistoryTabState extends State<HistoryTab> {
   }
 
   void _useInGenerator(String text) {
-    // Send the text to the Create page
     sendToCreateNotifier.value = text;
-    // Switch to the first tab (Create tab)
     DefaultTabController.of(context).animateTo(0);
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
+    if (_isLoading) return const Center(child: CircularProgressIndicator());
 
-    return Column(
-      children: [
-        // 1. Search Bar
-        Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: TextField(
+    final ColorScheme colors = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.all(24.0),
+      child: Column(
+        children: [
+          // The Rounded Search Bar from Stitch
+          TextField(
             controller: _searchController,
             onChanged: _filterSearch,
             decoration: InputDecoration(
-              hintText: 'Search history...',
+              hintText: 'Search scanned QR codes...',
               prefixIcon: const Icon(Icons.search),
+              filled: true,
+              fillColor: Theme.of(context).cardTheme.color,
+              contentPadding: const EdgeInsets.symmetric(vertical: 16),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(100), // Pill shape
+                borderSide: BorderSide(color: colors.outlineVariant),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(100),
+                borderSide: BorderSide(color: colors.outlineVariant),
               ),
             ),
           ),
-        ),
+          const SizedBox(height: 24),
 
-        // 2. The List
-        Expanded(
-          child: _filteredHistory.isEmpty
-              ? const Center(child: Text('No history found.'))
-              : ListView.builder(
-                  itemCount: _filteredHistory.length,
-                  itemBuilder: (context, index) {
-                    final String item = _filteredHistory[index];
-                    return Dismissible(
-                      key: Key(item + index.toString()),
-                      background: Container(
-                        color: Colors.red,
-                        alignment: Alignment.centerRight,
-                        padding: const EdgeInsets.only(right: 20),
-                        child: const Icon(Icons.delete, color: Colors.white),
-                      ),
-                      onDismissed: (direction) => _deleteItem(index),
-                      child: Card(
-                        margin: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
+          // The List
+          Expanded(
+            child: _filteredHistory.isEmpty
+                ? const Center(child: Text('No history found.'))
+                : ListView.separated(
+                    itemCount: _filteredHistory.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final String item = _filteredHistory[index];
+                      return Dismissible(
+                        key: Key(item + index.toString()),
+                        background: Container(
+                          decoration: BoxDecoration(
+                            color: colors.error,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          alignment: Alignment.centerRight,
+                          padding: const EdgeInsets.only(right: 24),
+                          child: Icon(Icons.delete, color: colors.onError),
                         ),
-                        child: ListTile(
-                          leading: const Icon(Icons.qr_code),
-                          title: Text(
-                            item,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                        onDismissed: (direction) => _deleteItem(index),
+                        child: Card(
+                          margin: EdgeInsets.zero,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            side: BorderSide(color: colors.outlineVariant),
                           ),
-                          subtitle: const Text(
-                            'Tap to copy • Long press to generate',
-                          ),
-                          onTap: () {
-                            Clipboard.setData(ClipboardData(text: item));
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Copied to clipboard!'),
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            leading: Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: colors.primaryContainer,
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                            );
-                          },
-                          onLongPress: () => _useInGenerator(item),
+                              child: Icon(
+                                Icons.qr_code_2,
+                                color: colors.onPrimaryContainer,
+                                size: 20,
+                              ),
+                            ),
+                            title: Text(
+                              item,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: const Text(
+                              'Tap to copy • Long press to generate',
+                            ),
+                            onTap: () {
+                              Clipboard.setData(ClipboardData(text: item));
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Copied to clipboard!'),
+                                ),
+                              );
+                            },
+                            onLongPress: () => _useInGenerator(item),
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                ),
-        ),
-      ],
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
