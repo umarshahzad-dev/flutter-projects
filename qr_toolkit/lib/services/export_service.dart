@@ -8,9 +8,7 @@ import 'package:qr_toolkit/services/qr_decoration_builder.dart';
 
 class ExportService {
   static Future<void> downloadQrCodeAsPng(QrConfiguration configuration) async {
-    final String safeText = configuration.qrContentText.trim().isEmpty
-        ? ' '
-        : configuration.qrContentText.trim();
+    final String safeText = configuration.formattedQrData;
 
     final QrCode rawQrCode = QrCode.fromData(
       data: safeText,

@@ -11,9 +11,7 @@ class QrPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // 1. If the user deletes all text, show a blank space so the app doesn't crash
-    final String safeQrContent = configuration.qrContentText.trim().isEmpty
-        ? ' '
-        : configuration.qrContentText.trim();
+    final String safeQrContent = configuration.formattedQrData;
 
     // 2. Generate the raw data for the QR code
     // We use ErrorCorrectLevel.H (High) so there is plenty of room for a logo in the middle

@@ -1,31 +1,49 @@
 import 'package:material_ui/material_ui.dart';
 
-// 1. Enums for the shapes.
-// We use descriptive names so we know exactly what they look like.
 enum PixelShape { circularDots, smoothBlobs, sharpSquares }
 
 enum CornerStyle { sharpSquare, extraRounded, roundDot }
 
+// NEW: The types of QR codes we support
+enum QrContentType { text, wifi, contact }
+
 class QrConfiguration {
-  // 2. Explicit variable names
-  final String qrContentText; // The URL or text to encode
-  final int imageSizeInPixels; // How big the final image is
+  final QrContentType contentType; // NEW
 
-  final Color canvasBackgroundColor; // The background of the QR code
-  final Color pixelColor; // The color of the tiny dots/squares
-  final Color outerCornerColor; // The color of the 3 big square corners
-  final Color innerCornerColor; // The color of the dots inside the corners
+  // Text fields
+  final String qrContentText;
 
-  final PixelShape pixelShape; // The shape of the tiny dots
-  final CornerStyle cornerStyle; // The shape of the 3 big corners
-  final double quietZonePadding; // The empty space around the QR code
+  // Wi-Fi fields
+  final String wifiNetworkName;
+  final String wifiPassword;
+  final String wifiSecurityType; // "WPA", "WEP", or "nopass"
 
-  final String? centerLogoUrl; // Optional: URL for a logo in the middle
-  final double logoSizeScale; // How big the logo is compared to the QR
+  // Contact fields
+  final String contactFullName;
+  final String contactPhoneNumber;
+  final String contactEmailAddress;
 
-  // 3. The Constructor with standard default values
+  // Styling fields
+  final int imageSizeInPixels;
+  final Color canvasBackgroundColor;
+  final Color pixelColor;
+  final Color outerCornerColor;
+  final Color innerCornerColor;
+  final PixelShape pixelShape;
+  final CornerStyle cornerStyle;
+  final double quietZonePadding;
+  final String? centerLogoUrl;
+  final double logoSizeScale;
+
   const QrConfiguration({
+    this.contentType = QrContentType.text, // Default to text
     this.qrContentText = 'https://flutter.dev',
+    this.wifiNetworkName = 'MyWiFi',
+    this.wifiPassword = '',
+    this.wifiSecurityType = 'WPA',
+    this.contactFullName = 'John Doe',
+    this.contactPhoneNumber = '+1234567890',
+    this.contactEmailAddress = 'john@example.com',
     this.imageSizeInPixels = 320,
     this.canvasBackgroundColor = Colors.white,
     this.pixelColor = Colors.black,
@@ -38,9 +56,40 @@ class QrConfiguration {
     this.logoSizeScale = 0.2,
   });
 
-  // 4. The copyWith method (The magic update tool)
+  // NEW: This is the most important part!
+  // It converts our UI fields into the raw string the QR code scanner expects.
+  String get formattedQrData {
+    switch (contentType) {
+      case QrContentType.text:
+        return qrContentText.trim().isEmpty ? ' ' : qrContentText.trim();
+
+      case QrContentType.wifi:
+        // Standard format: WIFI:T:WPA;S:MyNetwork;P:MyPassword;;
+        if (wifiSecurityType == 'nopass') {
+          return 'WIFI:T:nopass;S:$wifiNetworkName;;';
+        }
+        return 'WIFI:T:$wifiSecurityType;S:$wifiNetworkName;P:$wifiPassword;;';
+
+      case QrContentType.contact:
+        // Standard vCard format
+        return 'BEGIN:VCARD\n'
+            'VERSION:3.0\n'
+            'FN:$contactFullName\n'
+            'TEL:$contactPhoneNumber\n'
+            'EMAIL:$contactEmailAddress\n'
+            'END:VCARD';
+    }
+  }
+
   QrConfiguration copyWith({
+    QrContentType? contentType,
     String? qrContentText,
+    String? wifiNetworkName,
+    String? wifiPassword,
+    String? wifiSecurityType,
+    String? contactFullName,
+    String? contactPhoneNumber,
+    String? contactEmailAddress,
     int? imageSizeInPixels,
     Color? canvasBackgroundColor,
     Color? pixelColor,
@@ -53,7 +102,14 @@ class QrConfiguration {
     double? logoSizeScale,
   }) {
     return QrConfiguration(
+      contentType: contentType ?? this.contentType,
       qrContentText: qrContentText ?? this.qrContentText,
+      wifiNetworkName: wifiNetworkName ?? this.wifiNetworkName,
+      wifiPassword: wifiPassword ?? this.wifiPassword,
+      wifiSecurityType: wifiSecurityType ?? this.wifiSecurityType,
+      contactFullName: contactFullName ?? this.contactFullName,
+      contactPhoneNumber: contactPhoneNumber ?? this.contactPhoneNumber,
+      contactEmailAddress: contactEmailAddress ?? this.contactEmailAddress,
       imageSizeInPixels: imageSizeInPixels ?? this.imageSizeInPixels,
       canvasBackgroundColor:
           canvasBackgroundColor ?? this.canvasBackgroundColor,
