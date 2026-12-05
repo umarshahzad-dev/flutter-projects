@@ -2,7 +2,7 @@
 
 A beautiful, fully responsive QR code generator and scanner built with Flutter. This app features a modern SaaS-like UI with full dark mode support, responsive layouts, and deep customization.
 
-**🔗 [Try it Live](https://umarshahzad-dev.github.io/flutter-projects/)**
+**🔗 [Try it Live](https://umarshahzad-dev.github.io/flutter-projects/qr_toolkit/)**
 
 ## ✨ Features
 

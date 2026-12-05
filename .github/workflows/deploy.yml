@@ -21,23 +21,29 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+        uses: actions/setup-flutter@v3
         with:
           flutter-version: '3.50.1'
           channel: 'stable'
 
-      - name: Install dependencies
+      - name: Install dependencies (qr_toolkit)
         working-directory: ./qr_toolkit
         run: flutter pub get
 
-      - name: Build Web
+      - name: Build Web (qr_toolkit)
         working-directory: ./qr_toolkit
-        run: flutter build web --release --base-href /flutter-projects/
+        run: flutter build web --release --base-href /flutter-projects/qr_toolkit/
+
+      - name: Create Staging Directory
+        run: mkdir -p public
+
+      - name: Copy qr_toolkit to Staging
+        run: cp -r qr_toolkit/build/web public/qr_toolkit
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./qr_toolkit/build/web
+          path: ./public
 
   deploy:
     environment:
