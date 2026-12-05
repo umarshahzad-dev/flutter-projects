@@ -30,18 +30,21 @@ jobs:
           channel: 'stable'
 
       - name: Install dependencies
+        working-directory: ./qr_toolkit
         run: flutter pub get
 
       - name: Build Web
-        run: flutter build web --release --base-href /qr_toolkit/
+        working-directory: ./qr_toolkit
+        run: flutter build web --release --base-href /flutter-projects/qr_toolkit/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
-          path: 'build/web'
+          name: github-pages
+          path: ./qr_toolkit/build/web
 
       - name: Deploy to GitHub Pages
         id: deployment
