@@ -8,7 +8,7 @@ This repository is a collection of mini-apps and projects I am building to maste
 
 | Project | Description | Live Demo | Tech Stack |
 | :--- | :--- | :--- | :--- |
-| **QR Toolkit** | A full-featured QR Generator & Scanner. Create custom QR codes with logos, colors, and shapes. Scan codes with camera, save history, and export high-res PNGs. | [Live Demo](https://umarshahzad-dev.github.io/flutter-projects/qr_toolkit/) | Flutter, MVVM, `pretty_qr_code`, `mobile_scanner`, `shared_preferences` |
+| **QR Toolkit** | A full-featured QR Generator & Scanner. Create custom QR codes with logos, colors, and shapes. Scan codes with camera, save history, and export high-res PNGs. | [Live Demo](https://umarshahzad-dev.github.io/flutter-projects/) | Flutter, MVVM, `pretty_qr_code`, `mobile_scanner`, `shared_preferences` |
 
 ## 🛠️ Tech Stack
 
