@@ -18,7 +18,6 @@ class ControlsPanel extends StatefulWidget {
 }
 
 class _ControlsPanelState extends State<ControlsPanel> {
-  // Text Controllers for our inputs
   late TextEditingController _textController;
   late TextEditingController _wifiNameController;
   late TextEditingController _wifiPasswordController;
@@ -27,7 +26,7 @@ class _ControlsPanelState extends State<ControlsPanel> {
   late TextEditingController _contactEmailController;
   late TextEditingController _logoUrlController;
 
-    @override
+  @override
   void initState() {
     super.initState();
     _textController = TextEditingController(
@@ -53,12 +52,10 @@ class _ControlsPanelState extends State<ControlsPanel> {
     );
   }
 
-  // NEW: This updates the text boxes when the saved data loads from the disk
   @override
   void didUpdateWidget(covariant ControlsPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
-
-    // If the configuration changed (e.g., loaded from storage), update the controllers
+    // Sync controllers if the config is updated externally (e.g., from History tab)
     if (widget.currentConfiguration != oldWidget.currentConfiguration) {
       _textController.text = widget.currentConfiguration.qrContentText;
       _wifiNameController.text = widget.currentConfiguration.wifiNetworkName;
@@ -105,15 +102,11 @@ class _ControlsPanelState extends State<ControlsPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final Color primaryColor = Theme.of(context).colorScheme.primary;
     final QrConfiguration config = widget.currentConfiguration;
 
-    // We use a Column here, not a ListView. The parent (CreatePage) handles the scrolling.
     return Column(
       children: [
-        // ==========================================
-        // CARD 1: CONTENT
-        // ==========================================
+        // --- CONTENT CARD ---
         Card(
           child: Padding(
             padding: const EdgeInsets.all(24.0),
@@ -148,7 +141,6 @@ class _ControlsPanelState extends State<ControlsPanel> {
                   },
                 ),
                 const SizedBox(height: 16),
-                // Show Text Fields based on type...
                 if (config.contentType == QrContentType.text)
                   TextFormField(
                     controller: _textController,
@@ -212,9 +204,7 @@ class _ControlsPanelState extends State<ControlsPanel> {
 
         const SizedBox(height: 16),
 
-        // ==========================================
-        // CARD 2: PRESETS
-        // ==========================================
+        // --- PRESETS CARD ---
         Card(
           child: Padding(
             padding: const EdgeInsets.all(24.0),
@@ -248,9 +238,7 @@ class _ControlsPanelState extends State<ControlsPanel> {
 
         const SizedBox(height: 16),
 
-        // ==========================================
-        // CARD 3: COLORS
-        // ==========================================
+        // --- COLORS CARD ---
         Card(
           child: Padding(
             padding: const EdgeInsets.all(24.0),
@@ -310,9 +298,7 @@ class _ControlsPanelState extends State<ControlsPanel> {
 
         const SizedBox(height: 16),
 
-                // ==========================================
-        // CARD 4: SHAPES & LAYOUT
-        // ==========================================
+        // --- SHAPES & LAYOUT CARD ---
         Card(
           child: Padding(
             padding: const EdgeInsets.all(24.0),
@@ -375,12 +361,9 @@ class _ControlsPanelState extends State<ControlsPanel> {
                     config.copyWith(cornerStyle: s.first),
                   ),
                 ),
-
                 const SizedBox(height: 24),
                 Divider(color: Theme.of(context).colorScheme.outlineVariant),
                 const SizedBox(height: 24),
-
-                // MISSING: Center Logo URL
                 Text(
                   'Center Logo',
                   style: Theme.of(context).textTheme.titleMedium,
@@ -397,10 +380,7 @@ class _ControlsPanelState extends State<ControlsPanel> {
                     config.copyWith(centerLogoUrl: val.isEmpty ? null : val),
                   ),
                 ),
-
                 const SizedBox(height: 24),
-
-                // MISSING: Layout Sliders
                 Text(
                   'Image Size (${config.imageSizeInPixels.toInt()} px)',
                   style: Theme.of(context).textTheme.bodySmall,
@@ -414,7 +394,6 @@ class _ControlsPanelState extends State<ControlsPanel> {
                     config.copyWith(imageSizeInPixels: v.toInt()),
                   ),
                 ),
-
                 Text(
                   'Quiet Zone (Padding: ${config.quietZonePadding.toInt()})',
                   style: Theme.of(context).textTheme.bodySmall,

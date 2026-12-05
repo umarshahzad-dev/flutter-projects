@@ -9,6 +9,7 @@ void main() {
   runApp(const MainApp());
 }
 
+/// The root application widget handling global theme and navigation state.
 class MainApp extends StatefulWidget {
   const MainApp({super.key});
 
@@ -118,6 +119,7 @@ class _MainAppState extends State<MainApp> {
           ),
         ),
 
+        // IndexedStack preserves the state of all three pages (e.g., keeps camera alive)
         body: ValueListenableBuilder<int>(
           valueListenable: currentTabIndex,
           builder: (context, selectedIndex, _) {
@@ -131,6 +133,7 @@ class _MainAppState extends State<MainApp> {
     );
   }
 
+  /// Builds the pill-shaped navigation buttons.
   Widget _buildNavButton(
     int index,
     String label,

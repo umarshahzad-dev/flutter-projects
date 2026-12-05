@@ -4,26 +4,22 @@ enum PixelShape { circularDots, smoothBlobs, sharpSquares }
 
 enum CornerStyle { sharpSquare, extraRounded, roundDot }
 
-// NEW: The types of QR codes we support
 enum QrContentType { text, wifi, contact }
 
+/// The core model holding the state and formatting logic for a QR Code.
 class QrConfiguration {
-  final QrContentType contentType; // NEW
+  final QrContentType contentType;
 
-  // Text fields
   final String qrContentText;
 
-  // Wi-Fi fields
   final String wifiNetworkName;
   final String wifiPassword;
-  final String wifiSecurityType; // "WPA", "WEP", or "nopass"
+  final String wifiSecurityType;
 
-  // Contact fields
   final String contactFullName;
   final String contactPhoneNumber;
   final String contactEmailAddress;
 
-  // Styling fields
   final int imageSizeInPixels;
   final Color canvasBackgroundColor;
   final Color pixelColor;
@@ -36,7 +32,7 @@ class QrConfiguration {
   final double logoSizeScale;
 
   const QrConfiguration({
-    this.contentType = QrContentType.text, // Default to text
+    this.contentType = QrContentType.text,
     this.qrContentText = 'https://flutter.dev',
     this.wifiNetworkName = 'MyWiFi',
     this.wifiPassword = '',
@@ -56,22 +52,18 @@ class QrConfiguration {
     this.logoSizeScale = 0.2,
   });
 
-  // NEW: This is the most important part!
-  // It converts our UI fields into the raw string the QR code scanner expects.
+  /// Converts the UI fields into the raw string format that QR scanners recognize.
+  /// Examples: standard URLs, WIFI:T:WPA;S:Network;P:Password;;, or vCards.
   String get formattedQrData {
     switch (contentType) {
       case QrContentType.text:
         return qrContentText.trim().isEmpty ? ' ' : qrContentText.trim();
-
       case QrContentType.wifi:
-        // Standard format: WIFI:T:WPA;S:MyNetwork;P:MyPassword;;
         if (wifiSecurityType == 'nopass') {
           return 'WIFI:T:nopass;S:$wifiNetworkName;;';
         }
         return 'WIFI:T:$wifiSecurityType;S:$wifiNetworkName;P:$wifiPassword;;';
-
       case QrContentType.contact:
-        // Standard vCard format
         return 'BEGIN:VCARD\n'
             'VERSION:3.0\n'
             'FN:$contactFullName\n'
@@ -124,7 +116,6 @@ class QrConfiguration {
     );
   }
 
-    // Convert our configuration into a Map to save it
   Map<String, dynamic> toJson() {
     return {
       'contentType': contentType.name,
@@ -136,7 +127,6 @@ class QrConfiguration {
       'contactPhoneNumber': contactPhoneNumber,
       'contactEmailAddress': contactEmailAddress,
       'imageSizeInPixels': imageSizeInPixels,
-      // Colors are converted to simple integers!
       'canvasBackgroundColor': canvasBackgroundColor.toARGB32(),
       'pixelColor': pixelColor.toARGB32(),
       'outerCornerColor': outerCornerColor.toARGB32(),
@@ -149,10 +139,8 @@ class QrConfiguration {
     };
   }
 
-  // Rebuild our configuration from a saved Map
   factory QrConfiguration.fromJson(Map<String, dynamic> json) {
     return QrConfiguration(
-      // We use firstWhere to find the enum by its name, or fallback to default
       contentType: QrContentType.values.firstWhere(
         (e) => e.name == json['contentType'],
         orElse: () => QrContentType.text,
@@ -165,7 +153,6 @@ class QrConfiguration {
       contactPhoneNumber: json['contactPhoneNumber'] ?? '+1234567890',
       contactEmailAddress: json['contactEmailAddress'] ?? 'john@example.com',
       imageSizeInPixels: json['imageSizeInPixels'] ?? 320,
-      // Rebuild the Color from the integer
       canvasBackgroundColor: Color(json['canvasBackgroundColor'] ?? 0xFFFFFFFF),
       pixelColor: Color(json['pixelColor'] ?? 0xFF000000),
       outerCornerColor: Color(json['outerCornerColor'] ?? 0xFF000000),

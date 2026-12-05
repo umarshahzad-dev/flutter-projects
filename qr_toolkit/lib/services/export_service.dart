@@ -19,8 +19,6 @@ class ExportService {
       configuration,
     );
 
-    // 1. Removed .toDouble() here, it needs an int
-    // 2. Removed the '?' from ui.Image (it's non-nullable)
     final ui.Image generatedImage = await qrImage.toImage(
       size: configuration.imageSizeInPixels,
       decoration: decoration,
@@ -33,7 +31,6 @@ class ExportService {
 
     final Uint8List pngBytes = byteData.buffer.asUint8List();
 
-    // 3. Changed 'ext' to 'fileExtension' for the new file_saver API
     await FileSaver.instance.saveFile(
       name: 'my_custom_qr_code',
       bytes: pngBytes,
