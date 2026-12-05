@@ -3,6 +3,7 @@ import 'package:qr_toolkit/features/create/create_page.dart';
 import 'package:qr_toolkit/screens/history_tab.dart';
 import 'package:qr_toolkit/screens/scan_tab.dart';
 import 'package:qr_toolkit/theme/app_theme.dart';
+import 'package:qr_toolkit/models/app_state.dart';
 
 void main() {
   runApp(const MainApp());
@@ -17,11 +18,12 @@ class MainApp extends StatefulWidget {
 
 class _MainAppState extends State<MainApp> {
   ThemeMode _currentThemeMode = ThemeMode.light;
-  int _selectedIndex = 0; // 0 = Create, 1 = Scan, 2 = History
 
   void _toggleTheme() {
     setState(() {
-      _currentThemeMode = _currentThemeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+      _currentThemeMode = _currentThemeMode == ThemeMode.light
+          ? ThemeMode.dark
+          : ThemeMode.light;
     });
   }
 
@@ -35,14 +37,14 @@ class _MainAppState extends State<MainApp> {
       theme: AppTheme.lightTheme(),
       darkTheme: AppTheme.darkTheme(),
       themeMode: _currentThemeMode,
-      
+
       home: Scaffold(
         appBar: AppBar(
-          // The Stitch Logo Area
           title: Row(
             children: [
               Container(
-                width: 36, height: 36,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
                   color: colors.primary,
                   borderRadius: BorderRadius.circular(12),
@@ -54,9 +56,12 @@ class _MainAppState extends State<MainApp> {
             ],
           ),
           actions: [
-            // Dark Mode Toggle
             IconButton(
-              icon: Icon(_currentThemeMode == ThemeMode.light ? Icons.dark_mode : Icons.light_mode),
+              icon: Icon(
+                _currentThemeMode == ThemeMode.light
+                    ? Icons.dark_mode
+                    : Icons.light_mode,
+              ),
               onPressed: _toggleTheme,
               style: IconButton.styleFrom(
                 backgroundColor: colors.surface,
@@ -65,50 +70,77 @@ class _MainAppState extends State<MainApp> {
             ),
             const SizedBox(width: 16),
           ],
-          // The Pill Navigation Tabs
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(64),
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 24),
               alignment: Alignment.center,
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardTheme.color,
-                  borderRadius: BorderRadius.circular(100), // Full pill shape
-                  border: Border.all(color: colors.outlineVariant),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildNavButton(0, 'Create', Icons.qr_code_2, colors),
-                    _buildNavButton(1, 'Scan', Icons.camera_alt, colors),
-                    _buildNavButton(2, 'History', Icons.history, colors),
-                  ],
-                ),
+              child: ValueListenableBuilder<int>(
+                valueListenable: currentTabIndex,
+                builder: (context, selectedIndex, _) {
+                  return Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardTheme.color,
+                      borderRadius: BorderRadius.circular(100),
+                      border: Border.all(color: colors.outlineVariant),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _buildNavButton(
+                          0,
+                          'Create',
+                          Icons.qr_code_2,
+                          colors,
+                          selectedIndex,
+                        ),
+                        _buildNavButton(
+                          1,
+                          'Scan',
+                          Icons.camera_alt,
+                          colors,
+                          selectedIndex,
+                        ),
+                        _buildNavButton(
+                          2,
+                          'History',
+                          Icons.history,
+                          colors,
+                          selectedIndex,
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
           ),
         ),
-        
-        // The Screen Switcher
-        body: IndexedStack(
-          index: _selectedIndex,
-          children: const [
-            CreatePage(),
-            ScanTab(),
-            HistoryTab(),
-          ],
+
+        body: ValueListenableBuilder<int>(
+          valueListenable: currentTabIndex,
+          builder: (context, selectedIndex, _) {
+            return IndexedStack(
+              index: selectedIndex,
+              children: const [CreatePage(), ScanTab(), HistoryTab()],
+            );
+          },
         ),
       ),
     );
   }
 
-  // A helper widget to build the pill-shaped buttons
-  Widget _buildNavButton(int index, String label, IconData icon, ColorScheme colors) {
-    final bool isSelected = _selectedIndex == index;
+  Widget _buildNavButton(
+    int index,
+    String label,
+    IconData icon,
+    ColorScheme colors,
+    int selectedIndex,
+  ) {
+    final bool isSelected = selectedIndex == index;
     return GestureDetector(
-      onTap: () => setState(() => _selectedIndex = index),
+      onTap: () => currentTabIndex.value = index,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -118,12 +150,20 @@ class _MainAppState extends State<MainApp> {
         ),
         child: Row(
           children: [
-            Icon(icon, size: 18, color: isSelected ? colors.onPrimary : colors.onSurfaceVariant),
+            Icon(
+              icon,
+              size: 18,
+              color: isSelected ? colors.onPrimary : colors.onSurfaceVariant,
+            ),
             if (isSelected) ...[
               const SizedBox(width: 6),
               Text(
                 label,
-                style: TextStyle(color: colors.onPrimary, fontWeight: FontWeight.w600, fontSize: 13),
+                style: TextStyle(
+                  color: colors.onPrimary,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
               ),
             ],
           ],

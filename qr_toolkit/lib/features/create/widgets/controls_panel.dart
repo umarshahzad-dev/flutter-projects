@@ -310,7 +310,7 @@ class _ControlsPanelState extends State<ControlsPanel> {
 
         const SizedBox(height: 16),
 
-        // ==========================================
+                // ==========================================
         // CARD 4: SHAPES & LAYOUT
         // ==========================================
         Card(
@@ -324,6 +324,11 @@ class _ControlsPanelState extends State<ControlsPanel> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
+                Text(
+                  'Pixel Shape',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
                 SegmentedButton<PixelShape>(
                   segments: const [
                     ButtonSegment(
@@ -344,10 +349,61 @@ class _ControlsPanelState extends State<ControlsPanel> {
                     config.copyWith(pixelShape: s.first),
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
                 Text(
-                  'Image Size',
+                  'Corner Style',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                SegmentedButton<CornerStyle>(
+                  segments: const [
+                    ButtonSegment(
+                      value: CornerStyle.roundDot,
+                      label: Text('Dot'),
+                    ),
+                    ButtonSegment(
+                      value: CornerStyle.sharpSquare,
+                      label: Text('Square'),
+                    ),
+                    ButtonSegment(
+                      value: CornerStyle.extraRounded,
+                      label: Text('Rounded'),
+                    ),
+                  ],
+                  selected: {config.cornerStyle},
+                  onSelectionChanged: (s) => widget.onConfigurationChanged(
+                    config.copyWith(cornerStyle: s.first),
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+                Divider(color: Theme.of(context).colorScheme.outlineVariant),
+                const SizedBox(height: 24),
+
+                // MISSING: Center Logo URL
+                Text(
+                  'Center Logo',
                   style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _logoUrlController,
+                  decoration: const InputDecoration(
+                    labelText: 'Image URL (optional)',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.image),
+                  ),
+                  onChanged: (val) => widget.onConfigurationChanged(
+                    config.copyWith(centerLogoUrl: val.isEmpty ? null : val),
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // MISSING: Layout Sliders
+                Text(
+                  'Image Size (${config.imageSizeInPixels.toInt()} px)',
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
                 Slider(
                   value: config.imageSizeInPixels.toDouble(),
@@ -356,6 +412,20 @@ class _ControlsPanelState extends State<ControlsPanel> {
                   divisions: 16,
                   onChanged: (v) => widget.onConfigurationChanged(
                     config.copyWith(imageSizeInPixels: v.toInt()),
+                  ),
+                ),
+
+                Text(
+                  'Quiet Zone (Padding: ${config.quietZonePadding.toInt()})',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                Slider(
+                  value: config.quietZonePadding,
+                  min: 0,
+                  max: 10,
+                  divisions: 10,
+                  onChanged: (v) => widget.onConfigurationChanged(
+                    config.copyWith(quietZonePadding: v),
                   ),
                 ),
               ],

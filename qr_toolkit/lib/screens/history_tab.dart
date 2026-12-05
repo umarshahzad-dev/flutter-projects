@@ -56,9 +56,9 @@ class _HistoryTabState extends State<HistoryTab> {
     });
   }
 
-  void _useInGenerator(String text) {
+    void _useInGenerator(String text) {
     sendToCreateNotifier.value = text;
-    DefaultTabController.of(context).animateTo(0);
+    currentTabIndex.value = 0; // Switch to Create tab safely!
   }
 
   @override
